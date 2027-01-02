@@ -4,7 +4,7 @@ const html = fs.readFileSync("index.html", "utf8");
 const app = fs.readFileSync("app.js", "utf8");
 const css = fs.readFileSync("styles.css", "utf8");
 
-assert.match(html, /KONZEPT 0\.4\.0/);
+assert.match(html, /KONZEPT 0\.4\.1/);
 assert.match(app, /buy:\{items:\[\]\},sell:\{items:\[\]\},stop:\{items:\[\]\},take:\{items:\[\]\}/);
 assert.doesNotMatch(html, /Meine RSI Trendstrategie|Indikatoren in dieser Strategie/);
 assert.doesNotMatch(app, /Meine RSI Trendstrategie|Trendbestätigung|Momentum-Alternative/);
@@ -23,4 +23,4 @@ assert.match(app, /Gruppe auflösen/);
 assert.match(app, /usesGlobalAppSamplingSetting:true/);
 assert.match(css, /logic-group/);
 assert.match(css, /condition-dialog \.form-row/);
-console.log("PASS: Konzept 0.4.0 Struktur, leerer Start, Bibliotheken, Gruppenimport, Indikator-Labor-Import, Vorschau, Quellen-/Formlayout und globale Abtastrate.");
+console.log("PASS: Konzept 0.4.1 Struktur, leerer Start, Bibliotheken, Gruppenimport, Indikator-Labor-Import, Vorschau, Quellen-/Formlayout und globale Abtastrate.");
