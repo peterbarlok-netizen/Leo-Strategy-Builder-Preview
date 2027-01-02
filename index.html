@@ -31,9 +31,9 @@
           </div>
           <div class="editor-card">
             <div class="editor-head"><div><div class="area-kicker" id="areaKicker">ENTRY CONDITIONS</div><h3 id="areaTitle">Kaufregeln</h3><p id="areaDescription">Alle Bedingungen müssen erfüllt sein, damit ein Kaufsignal entsteht.</p></div><button class="btn small ghost" id="addCondition">＋ Bedingung</button></div>
-            <div class="group-toolbar"><span class="group-label">REGELGRUPPE</span><div class="segmented"><button class="selected" data-operator="and">UND</button><button data-operator="or">ODER</button></div><span class="hint">Legt fest, wie die Elemente dieser Gruppe verknüpft werden.</span></div>
+            <div class="selection-toolbar"><div><b id="selectionCount">Bedingungen markieren</b><small>Wähle mindestens zwei benachbarte Elemente derselben Ebene aus.</small></div><div class="selection-actions"><button class="btn small ghost" id="clearSelectionBtn" disabled>Auswahl aufheben</button><button class="btn small primary" id="groupSelectedBtn" disabled>＋ Auswahl gruppieren</button></div></div>
             <div id="conditionTree" class="condition-tree"></div>
-            <div class="add-row"><button class="add-link" id="addGroup">＋ Untergruppe hinzufügen</button><span>Verschachtelte UND-/ODER-Logik</span></div>
+            <div class="add-row"><button class="add-link" id="addGroup">＋ Markierte Bedingungen gruppieren</button><span>Gruppen lassen sich weiter verschachteln.</span></div>
             <div class="editor-footer"><span id="validationText"><span class="ok-dot"></span> Regelstruktur ist gültig</span><button class="btn primary" id="previewBtn">Regelübersicht aktualisieren →</button></div>
           </div>
           <div class="indicator-card">
