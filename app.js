@@ -26,7 +26,7 @@ function escapeHtml(value){return String(value??"").replace(/[&<>\"']/g,c=>({"&"
 function intervalLabel(value){const x=INTERVALS.find(x=>x[0]===value);return x?x[1]:value;}
 function operatorSymbol(value){const x=OPERATORS.find(x=>x[0]===value);return x?x[1]:value;}
 function operatorName(value){const x=OPERATORS.find(x=>x[0]===value);return x?x[2]:value;}
-function makeIndicator(type,length,interval,source){return{type:type||"RSI",length:Math.max(1,Number(length)||14),interval:interval||"15m",source:source||"close"};}
+function makeIndicator(type,length,interval,source){return{type:type||"RSI",length:Math.max(1,Number(length)||14),interval:interval||"15m",source:String(source||"close").toLowerCase()};}
 function makeCondition(left,operator,right,join){return{id:id(),type:"condition",kind:"indicator",left:left,operator:operator||"gt",right:right||{kind:"number",value:30},join:join||null};}
 function makeGroup(items,join,name){return{id:id(),type:"group",name:name||"Neue Gruppe",items:items||[],join:join||null};}
 function countConditions(items){return(items||[]).reduce((n,x)=>n+(x.type==="group"?countConditions(x.items):1),0);}
@@ -100,7 +100,7 @@ function previewItemMarkup(item,index,area){
   if(item.type==="group"){
     return connector+'<div class="logic-group"><button type="button" class="logic-group-head" data-preview-group="'+escapeHtml(item.id)+'" data-preview-area="'+area+'"><span class="logic-group-icon">▦</span><span><b>'+escapeHtml(item.name||"Bedingungsgruppe")+'</b><small>'+countConditions(item.items)+' Bedingungen · anklicken für Details</small></span><span class="logic-chevron">›</span></button><div class="logic-children">'+(item.items||[]).map((child,i)=>previewItemMarkup(child,i,area)).join("")+'</div></div>';
   }
-  return connector+'<button type="button" class="logic-node" data-preview-condition="'+escapeHtml(item.id)+'" data-preview-area="'+area+'"><span class="logic-node-title">'+escapeHtml(item.kind==="market"?item.metric:item.left.type+" ("+item.left.length+") · "+item.left.interval)+'</span><span class="logic-node-rule">'+escapeHtml(operatorSymbol(item.operator))+' '+escapeHtml(formatRight(item.right))+'</span><small>Anklicken für Einstellungen</small></button>';
+  return connector+'<button type="button" class="logic-node" data-preview-condition="'+escapeHtml(item.id)+'" data-preview-area="'+area+'"><span class="logic-node-title">'+escapeHtml(item.kind==="market"?(item.label||item.metric):item.left.type+" ("+item.left.length+") · "+item.left.interval)+'</span><span class="logic-node-rule">'+escapeHtml(operatorSymbol(item.operator))+' '+escapeHtml(formatRight(item.right))+'</span><small>Anklicken für Einstellungen</small></button>';
 }
 function refreshRuleOverview(){
   previewSnapshot=clone(state);
@@ -165,9 +165,6 @@ function saveGroup(targetId){
   const entry={id:"saved-group-"+Date.now(),name:name,group:clone(found.item),savedAt:new Date().toISOString()};
   savedGroups=savedGroups.filter(x=>x.name.toLowerCase()!==name.toLowerCase());
   savedGroups.unshift(entry);writeJson(STORAGE.groups,savedGroups);renderLibraries();toast("Gruppe in der Gruppenbibliothek gespeichert");
-}
-function remapIds(item){
-  const copy=clone(item);function visit(x){x.id=id();if(x.type==="group")(x.items||[]).forEach(visit);}visit(copy);return copy;
 }
 function importGroup(savedId){
   const entry=savedGroups.find(x=>x.id===savedId);if(!entry)return;
@@ -250,7 +247,7 @@ function openConditionEditor(targetId){
     '</div>'+
     '<div class="form-row" id="numberField"><label for="rightNumber">Basiswert</label><input id="rightNumber" type="number" step="any" value="'+(right.kind==="number"?right.value:30)+'"></div>'+
   '</div>'+
-  '<div id="marketFields" hidden><div class="form-row"><label for="marketMetric">Marktmerkmal</label><select id="marketMetric">'+marketOpts+'</select></div><div class="form-row"><label for="marketInterval">Intervall</label><select id="marketInterval">'+intervalOptionsHtml("5m")+'</select></div><div class="form-row"><label for="marketWindow">Betrachtungsfenster</label><input id="marketWindow" type="number" min="1" value="1"></div><div class="form-row"><label for="marketSource">Quelle</label><select id="marketSource">'+sourceOptionsHtml("close")+'</select></div><div class="form-row"><label for="marketValue">Basiswert (%)</label><input id="marketValue" type="number" step="any" value="2"></div></div>'+
+  '<div id="marketFields" hidden><div class="form-row"><label for="marketMetric">Marktmerkmal</label><select id="marketMetric">'+marketOpts+'</select></div><div class="form-row"><label for="marketInterval">Intervall</label><select id="marketInterval">'+intervalOptionsHtml("5m")+'</select></div><div class="form-row"><label for="marketWindow">Betrachtungsfenster</label><input id="marketWindow" type="number" min="1" value="1"></div><div class="form-row"><label for="marketSource">Quelle</label><select id="marketSource">'+sourceOptionsHtml("close")+'</select></div><div class="form-row"><label for="marketValue" id="marketValueLabel">Basiswert (%)</label><input id="marketValue" type="number" step="any" value="2"></div></div>'+
   '<div class="form-row"><label for="conditionOperator">Bedingung</label><select id="conditionOperator">'+OPERATORS.map(x=>'<option value="'+x[0]+'" '+(x[0]===(item.operator||"gt")?"selected":"")+'>'+x[1]+' '+x[2]+'</option>').join("")+'</select></div>'+
   '<p class="dialog-hint">Die Bedingung wird als Zustand ausgewertet. Ein Signalereignis entsteht, wenn sie von FALSCH auf WAHR wechselt. Bei RSI &gt; RSI-SMA entspricht das einer Kreuzung nach oben.</p>'+
   '<div class="dialog-actions"><button type="button" class="btn ghost" id="conditionCancel">Abbrechen</button><button type="submit" class="btn primary">Bedingung übernehmen</button></div></form></dialog>';
@@ -265,6 +262,7 @@ function openConditionEditor(targetId){
   }
   $("conditionKind").onchange=updateFields;
   $("rightKind").onchange=updateFields;
+  $("marketMetric").onchange=()=>{$("marketValueLabel").textContent=$("marketMetric").value==="price-level"?"Basiswert":"Basiswert (%)";};
   $("conditionClose").onclick=$("conditionCancel").onclick=()=>$("conditionDialog").close();
   updateFields();
   $("conditionForm").onsubmit=e=>{
