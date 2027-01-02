@@ -185,8 +185,9 @@ function parseLabIndicator(raw){
   const length=obj.length||obj.period||params.length||params.period||params.rsiLength||14;
   const interval=obj.interval||obj.timeframe||obj.timeFrame||params.interval||params.timeframe||"15m";
   const source=obj.source||params.source||params.inputSource||"close";
-  if(!INDICATORS.includes(String(type))&&!String(type).toLowerCase().includes("rsi"))throw new Error("Der Indikatortyp wird in diesem Prototyp noch nicht unterstützt.");
-  const normalType=INDICATORS.includes(String(type))?String(type):"RSI";
+  const typeText=String(type).trim();
+  const normalType=INDICATORS.find(x=>x.toLowerCase()===typeText.toLowerCase())||INDICATORS.find(x=>typeText.toLowerCase().includes(x.toLowerCase()))||(typeText.toLowerCase().includes("rsi")?"RSI":null);
+  if(!normalType)throw new Error("Der Indikatortyp wird in diesem Prototyp noch nicht unterstützt.");
   return makeIndicator(normalType,length,String(interval),String(source).toLowerCase());
 }
 function openLabImport(){
@@ -288,11 +289,11 @@ function openGroupDetails(groupId,area){
   const group=found.item;
   openDialog("groupDetailsDialog","Gruppendetails",'<div class="form-row"><label>Gruppenname</label><input id="detailGroupName" value="'+escapeHtml(group.name)+'"></div><p class="dialog-hint">'+countConditions(group.items)+' Bedingungen in dieser Gruppe. Die Reihenfolge und die UND-/ODER-Verknüpfungen bleiben erhalten.</p>','Änderungen übernehmen',()=>{group.name=$("detailGroupName").value.trim()||"Bedingungsgruppe";markPreviewDirty();render();});
 }
-function saveDraft(){writeJson(STORAGE.draft,{version:"0.4.0",name:$("strategyName").value,market:$("market").value,rules:clone(state)});toast("Entwurf lokal gespeichert");}
+function saveDraft(){writeJson(STORAGE.draft,{version:"0.4.1",name:$("strategyName").value,market:$("market").value,rules:clone(state)});toast("Entwurf lokal gespeichert");}
 function saveStrategy(){
   const name=$("strategyName").value.trim();
   if(!name){toast("Bitte zuerst einen Strategienamen vergeben.");$("strategyName").focus();return;}
-  const entry={id:"strategy-"+Date.now(),name:name,market:$("market").value,rules:clone(state),savedAt:new Date().toISOString(),version:"0.4.0"};
+  const entry={id:"strategy-"+Date.now(),name:name,market:$("market").value,rules:clone(state),savedAt:new Date().toISOString(),version:"0.4.1"};
   savedStrategies=savedStrategies.filter(x=>x.name.toLowerCase()!==name.toLowerCase());
   savedStrategies.unshift(entry);writeJson(STORAGE.strategies,savedStrategies);renderLibraries();toast("Strategie in der Strategiebibliothek gespeichert");
 }
@@ -319,7 +320,7 @@ function setView(view){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function exportStrategy(){
-  const data={prototype:"LEO Strategy Builder 0.4.0",schemaVersion:4,metadata:{name:$("strategyName").value,market:$("market").value},evaluation:{live:{usesGlobalAppSamplingSetting:true},historical:{usesSameConditionLogic:true,mode:"chronological-candle-replay"}},rules:clone(state)};
+  const data={prototype:"LEO Strategy Builder 0.4.1",schemaVersion:4,metadata:{name:$("strategyName").value,market:$("market").value},evaluation:{live:{usesGlobalAppSamplingSetting:true},historical:{usesSameConditionLogic:true,mode:"chronological-candle-replay"}},rules:clone(state)};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="leo-strategy.json";a.click();URL.revokeObjectURL(url);
 }
