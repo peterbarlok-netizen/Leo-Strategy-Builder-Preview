@@ -254,6 +254,7 @@ function openConditionEditor(targetId){
   '<div class="dialog-actions"><button type="button" class="btn ghost" id="conditionCancel">Abbrechen</button><button type="submit" class="btn primary">Bedingung übernehmen</button></div></form></dialog>';
   document.body.insertAdjacentHTML("beforeend",html);
   $("conditionKind").value=item.kind||"indicator";
+  if(item.kind==="market"){$("marketMetric").value=item.metric||"price-change";$("marketInterval").value=item.interval||"5m";$("marketWindow").value=item.window||1;$("marketSource").value=item.source||"close";$("marketValue").value=right.value??2;$("marketValueLabel").textContent=item.metric==="price-level"?"Basiswert":"Basiswert (%)";}
   $("rightKind").value=right.kind==="indicator"?"indicator":"number";
   function updateFields(){
     const kind=$("conditionKind").value;
@@ -271,7 +272,7 @@ function openConditionEditor(targetId){
     let newItem;
     const operator=$("conditionOperator").value;
     if($("conditionKind").value==="market"){
-      newItem={id:current?current.id:id(),type:"condition",kind:"market",metric:$("marketMetric").value,interval:$("marketInterval").value,window:Math.max(1,Number($("marketWindow").value)||1),source:$("marketSource").value,operator:operator,right:{kind:"number",value:Number($("marketValue").value),unit:"%"},join:current?current.join:(state[activeArea].items.length?"and":null)};
+      newItem={id:current?current.id:id(),type:"condition",kind:"market",metric:$("marketMetric").value,interval:$("marketInterval").value,window:Math.max(1,Number($("marketWindow").value)||1),source:$("marketSource").value,operator:operator,right:{kind:"number",value:Number($("marketValue").value),unit:$("marketMetric").value==="price-level"?"":"%"},join:current?current.join:(state[activeArea].items.length?"and":null)};
       newItem.label=marketMetrics.find(x=>x[0]===newItem.metric)?.[1]||newItem.metric;
     }else{
       const left=makeIndicator($("leftType").value,$("leftLength").value,$("leftInterval").value,$("leftSource").value);
