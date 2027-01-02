@@ -34,7 +34,7 @@ function countGroups(items){return(items||[]).reduce((n,x)=>n+(x.type==="group"?
 function allEmpty(){return Object.keys(state).every(k=>state[k].items.length===0);}
 function formatIndicator(value){if(!value)return"Unvollständiger Indikator";return value.type+" ("+value.length+") · "+value.interval+" · "+(SOURCES.find(x=>x[0]===value.source)?.[1]||value.source);}
 function formatRight(right){if(!right)return"—";if(right.kind==="number")return String(right.value)+(right.unit||"");return formatIndicator(right.indicator);}
-function conditionDescription(item){if(item.kind==="market")return item.metric+" "+operatorSymbol(item.operator)+" "+formatRight(item.right);return formatIndicator(item.left)+" "+operatorSymbol(item.operator)+" "+formatRight(item.right);}
+function conditionDescription(item){if(item.kind==="market")return (item.label||item.metric)+" · "+item.interval+" "+operatorSymbol(item.operator)+" "+formatRight(item.right);return formatIndicator(item.left)+" "+operatorSymbol(item.operator)+" "+formatRight(item.right);}
 function toast(message){const el=$("toast");if(!el)return;el.textContent=message;el.classList.add("show");window.clearTimeout(toast.timer);toast.timer=window.setTimeout(()=>el.classList.remove("show"),2400);}
 function markPreviewDirty(){previewDirty=true;const el=$("previewStatus");if(el)el.textContent="Änderungen noch nicht übernommen";}
 
@@ -73,7 +73,7 @@ function validateRules(items){
   const count=countConditions(items);
   if(!count)return'<span class="status-dot neutral"></span> Noch keine Regeln angelegt';
   let errors=0;
-  function walk(nodes){nodes.forEach(x=>{if(x.type==="group"){if(!x.items.length)errors++;walk(x.items);}else if(!x.left||!x.operator||!x.right)errors++;});}
+  function walk(nodes){nodes.forEach(x=>{if(x.type==="group"){if(!x.items.length)errors++;walk(x.items);}else if((x.kind==="market"?!x.metric:!x.left)||!x.operator||!x.right)errors++;});}
   walk(items);
   return errors?'<span class="status-dot warning"></span> '+errors+' unvollständige Bausteine':'<span class="status-dot"></span> Regelstruktur ist gültig';
 }
@@ -171,7 +171,7 @@ function remapIds(item){
 }
 function importGroup(savedId){
   const entry=savedGroups.find(x=>x.id===savedId);if(!entry)return;
-  const copy=remapIds(entry.group);copy.join=state[activeArea].items.length?"and":null;
+  const copy=remapItems([entry.group])[0];copy.join=state[activeArea].items.length?"and":null;
   state[activeArea].items.push(copy);markPreviewDirty();setView("builder");render();toast("Unabhängige Gruppenkopie eingefügt");
 }
 function openGroupImport(){
