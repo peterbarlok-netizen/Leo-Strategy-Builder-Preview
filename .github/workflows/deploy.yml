@@ -28,7 +28,7 @@ jobs:
       - name: Install browser test dependencies
         run: npm install --no-save playwright@1.58.2
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Test real browser interactions
         run: node smoke-test.cjs
       - name: Configure GitHub Pages
