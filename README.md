@@ -1,6 +1,6 @@
 # LEO – Strategy-Builder Preview
 
-Eigenständiger Browser-Prototyp des LEO-v2-Strategie-Builders (Konzept 0.1).
+Eigenständiger Browser-Prototyp des LEO-v2-Strategie-Builders (Konzept 0.2.1).
 
 ## Vorschau
 
