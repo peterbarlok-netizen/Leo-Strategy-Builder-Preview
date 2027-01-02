@@ -1,56 +1,122 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#10141c"><title>LEO · Strategie-Builder Konzept 0.3.1</title>
-  <link rel="stylesheet" href="./styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10141c">
+  <title>LEO · Strategie-Builder Konzept 0.4.0</title>
+  <link rel="stylesheet" href="./styles.css?v=0.4.0">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand"><div class="brand-mark">L</div><div><b>LEO</b><span>TRADING ASSISTANT</span></div></div>
       <div class="workspace-label">WORKSPACE</div>
-      <nav><a href="#" class="nav-item"><span>⌂</span> Übersicht</a><a href="#" class="nav-item"><span>◫</span> Indikator-Labor</a><a href="#" class="nav-item active"><span>⌘</span> Strategie-Builder</a><a href="#" class="nav-item"><span>▤</span> Strategiebibliothek</a><a href="#" class="nav-item"><span>◷</span> Backtest</a></nav>
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="builder"><span>⌘</span> Strategie erstellen</button>
+        <button type="button" class="nav-item" data-view="strategies"><span>▤</span> Gespeicherte Strategien</button>
+        <button type="button" class="nav-item" data-view="groups"><span>▦</span> Gespeicherte Gruppen</button>
+      </nav>
       <div class="sidebar-bottom"><div class="connection-dot"></div><span>Lokaler Entwurf</span><small>PROTOTYP · NICHT LIVE</small></div>
     </aside>
     <main class="main">
-      <header class="topbar"><div class="crumb">LEO V2 <span>/</span> STRATEGIE-ENTWICKLUNG</div><div class="top-actions"><span class="draft-pill">● ENTWURF</span><button class="btn ghost" id="exportBtn">↓ Export JSON</button><button class="btn primary" id="saveBtn">Entwurf speichern</button></div></header>
-      <section class="page-heading"><div><div class="eyebrow">STRATEGIE-WERKSTATT <span>· KONZEPT 0.3.1</span></div><h1>Strategie-Builder</h1><p>Baue deine Handelslogik aus Indikatoren und klaren Regeln zusammen.</p></div><div class="strategy-state"><span class="state-icon">⌘</span><div><b>Strategie-Entwurf</b><small>Wird lokal in diesem Browser gespeichert</small></div></div></section>
-      <section class="meta-card">
-        <div class="field grow"><label>STRATEGIENNAME</label><input id="strategyName" value="Meine RSI Trendstrategie" maxlength="80"></div>
-        <div class="field"><label>MARKT / COIN</label><select id="market"><option>SOLUSDT</option><option>BTCUSDT</option><option>ETHUSDT</option><option>LINKUSDT</option><option>Ohne Festlegung</option></select></div>
-      </section>
-      <section class="builder-layout">
-        <div class="builder-main">
-          <div class="section-head"><div><div class="eyebrow">REGELWERK</div><h2>Wann soll gehandelt werden?</h2></div><span class="muted" id="ruleCount">4 Regelbereiche</span></div>
-          <div class="rule-tabs" id="ruleTabs">
-            <button class="rule-tab active" data-area="buy"><span class="tab-symbol buy">↗</span><span><b>BUY</b><small>Einstieg</small></span><i id="count-buy">2</i></button>
-            <button class="rule-tab" data-area="sell"><span class="tab-symbol sell">↘</span><span><b>SELL</b><small>Ausstieg</small></span><i id="count-sell">1</i></button>
-            <button class="rule-tab" data-area="stop"><span class="tab-symbol stop">⌁</span><span><b>STOP-LOSS</b><small>Verlust begrenzen</small></span><i id="count-stop">1</i></button>
-            <button class="rule-tab" data-area="take"><span class="tab-symbol take">◎</span><span><b>TAKE-PROFIT</b><small>Gewinn sichern</small></span><i id="count-take">1</i></button>
-          </div>
-          <div class="editor-card">
-            <div class="editor-head"><div><div class="area-kicker" id="areaKicker">ENTRY CONDITIONS</div><h3 id="areaTitle">Kaufregeln</h3><p id="areaDescription">Alle Bedingungen müssen erfüllt sein, damit ein Kaufsignal entsteht.</p></div><button class="btn small ghost" id="addCondition">＋ Bedingung</button></div>
-            <div class="selection-toolbar"><div><b id="selectionCount">Bedingungen markieren</b><small>Wähle mindestens zwei benachbarte Elemente derselben Ebene aus.</small></div><div class="selection-actions"><button class="btn small ghost" id="clearSelectionBtn" disabled>Auswahl aufheben</button><button class="btn small primary" id="groupSelectedBtn" disabled>＋ Auswahl gruppieren</button></div></div>
-            <div id="conditionTree" class="condition-tree"></div>
-            <div class="add-row"><button class="add-link" id="addGroup">＋ Markierte Bedingungen gruppieren</button><span>Gruppen lassen sich weiter verschachteln.</span></div>
-            <div class="editor-footer"><span id="validationText"><span class="ok-dot"></span> Regelstruktur ist gültig</span><button class="btn primary" id="previewBtn">Regelübersicht aktualisieren →</button></div>
-          </div>
-          <div class="indicator-card">
-            <div class="section-head compact"><div><div class="eyebrow">BAUSTEINE</div><h3>Indikatoren in dieser Strategie</h3></div><button class="btn small ghost" id="addIndicator">＋ Indikator hinzufügen</button></div>
-            <p class="muted">Jede Instanz besitzt eigene Parameter, Quelle und Zeitintervall. Derselbe Indikator kann mehrfach verwendet werden.</p>
-            <div id="indicatorList" class="indicator-list"></div>
-          </div>
+      <header class="topbar">
+        <div class="crumb">LEO V2 <span>/</span> STRATEGIE-ENTWICKLUNG</div>
+        <div class="top-actions">
+          <span class="draft-pill">● ENTWURF</span>
+          <button class="btn ghost" id="exportBtn">↓ Export JSON</button>
+          <button class="btn ghost" id="saveDraftBtn">Entwurf sichern</button>
+          <button class="btn primary" id="saveStrategyBtn">Strategie speichern</button>
         </div>
-        <aside class="right-rail">
-          <div class="summary-card"><div class="rail-head"><span>STRATEGIE-ÜBERBLICK</span><span class="live-dot"></span></div><div class="summary-name" id="summaryName">Meine RSI Trendstrategie</div><div class="summary-market" id="summaryMarket">SOLUSDT <span>·</span> 15m</div><div class="summary-divider"></div><div class="summary-row"><span>Indikator-Instanzen</span><b id="summaryIndicators">3</b></div><div class="summary-row"><span>Regelbedingungen</span><b id="summaryConditions">5</b></div><div class="summary-row"><span>Regelbereiche</span><b>4 / 4</b></div><div class="summary-divider"></div><div class="summary-note"><span>ⓘ</span> Dies ist ein visueller Prototyp. Es werden keine echten Handelssignale erzeugt.</div></div>
-          <div class="flow-card"><div class="rail-head">LOGIK-VORSCHAU <span class="preview-tag">LIVE</span></div><div id="logicPreview" class="logic-preview"></div></div>
-          <div class="next-card"><div class="next-icon">✦</div><b>Nächster Entwicklungsschritt</b><p>Verbindung mit der gemeinsamen LEO-Core-Condition-Engine und dem Indikator-Registry.</p><span>CORE-INTEGRATION · SPÄTER</span></div>
-        </aside>
+      </header>
+
+      <section id="builderView" class="app-view">
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow">STRATEGIE-WERKSTATT <span>· KONZEPT 0.4.0</span></div>
+            <h1>Strategie-Builder</h1>
+            <p>Erstelle deine Handelslogik aus eigenen Bedingungen und wiederverwendbaren Gruppen.</p>
+          </div>
+          <div class="strategy-state"><span class="state-icon">⌘</span><div><b>Strategie-Entwurf</b><small>Lokaler Entwurf in diesem Browser</small></div></div>
+        </section>
+
+        <section class="meta-card" id="metaCard">
+          <div class="field grow"><label for="strategyName">STRATEGIENNAME</label><input id="strategyName" placeholder="Name deiner Strategie" maxlength="80"></div>
+          <div class="field"><label for="market">MARKT / COIN</label><select id="market"><option value="">Markt auswählen …</option><option>SOLUSDT</option><option>BTCUSDT</option><option>ETHUSDT</option><option>LINKUSDT</option><option>AVAXUSDT</option><option>SUIUSDT</option><option>Ohne Festlegung</option></select></div>
+        </section>
+
+        <section class="builder-layout">
+          <div class="builder-main">
+            <div class="section-head"><div><div class="eyebrow">REGELWERK</div><h2>Wann soll gehandelt werden?</h2></div><span class="muted" id="ruleCount">4 Regelbereiche</span></div>
+            <div class="rule-tabs" id="ruleTabs">
+              <button type="button" class="rule-tab active" data-area="buy"><span class="tab-symbol buy">↗</span><span><b>BUY</b><small>Einstieg</small></span><i id="count-buy">0</i></button>
+              <button type="button" class="rule-tab" data-area="sell"><span class="tab-symbol sell">↘</span><span><b>SELL</b><small>Ausstieg</small></span><i id="count-sell">0</i></button>
+              <button type="button" class="rule-tab" data-area="stop"><span class="tab-symbol stop">⌁</span><span><b>STOP-LOSS</b><small>Verlust begrenzen</small></span><i id="count-stop">0</i></button>
+              <button type="button" class="rule-tab" data-area="take"><span class="tab-symbol take">◎</span><span><b>TAKE-PROFIT</b><small>Gewinn sichern</small></span><i id="count-take">0</i></button>
+            </div>
+
+            <div class="editor-card">
+              <div class="editor-head">
+                <div><div class="area-kicker" id="areaKicker">ENTRY CONDITIONS</div><h3 id="areaTitle">Kaufregeln</h3><p id="areaDescription">Lege fest, unter welchen Bedingungen ein Einstiegssignal entsteht.</p></div>
+                <button type="button" class="btn small primary" id="addCondition">＋ Bedingung</button>
+              </div>
+              <div class="import-toolbar">
+                <button type="button" class="btn small ghost" id="importGroupBtn">Gruppe importieren</button>
+                <button type="button" class="btn small ghost" id="importLabBtn">Indikator aus Indikator-Labor importieren</button>
+              </div>
+              <div class="selection-toolbar">
+                <div><b id="selectionCount">Bedingungen markieren</b><small>Wähle mindestens zwei benachbarte Bausteine derselben Ebene aus.</small></div>
+                <div class="selection-actions"><button type="button" class="btn small ghost" id="clearSelectionBtn" disabled>Auswahl aufheben</button><button type="button" class="btn small primary" id="groupSelectedBtn" disabled>＋ Auswahl gruppieren</button></div>
+              </div>
+              <div id="conditionTree" class="condition-tree"></div>
+              <div class="add-row"><button type="button" class="add-link" id="addGroup" disabled>＋ Markierte Bausteine gruppieren</button><span>Gruppen können verschachtelt und wiederverwendet werden.</span></div>
+              <div class="editor-footer">
+                <span id="validationText"><span class="status-dot neutral"></span> Noch keine Regeln angelegt</span>
+                <button type="button" class="btn primary" id="previewBtn">Regelübersicht aktualisieren →</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="right-rail">
+            <div class="summary-card">
+              <div class="rail-head"><span>STRATEGIE-ÜBERBLICK</span><span class="live-dot"></span></div>
+              <div class="summary-name" id="summaryName">Unbenannte Strategie</div>
+              <div class="summary-market" id="summaryMarket">Kein Markt festgelegt</div>
+              <div class="summary-divider"></div>
+              <div class="summary-row"><span>Regelbedingungen</span><b id="summaryConditions">0</b></div>
+              <div class="summary-row"><span>Bedingungsgruppen</span><b id="summaryGroups">0</b></div>
+              <div class="summary-row"><span>Regelbereiche befüllt</span><b id="summaryCompleted">0 / 4</b></div>
+              <div class="summary-divider"></div>
+              <div class="summary-note"><span>ⓘ</span> Dies ist ein visueller Prototyp. Es werden keine echten Handelssignale erzeugt.</div>
+            </div>
+            <div class="flow-card">
+              <div class="rail-head"><span>LOGIK-VORSCHAU</span><span class="preview-tag" id="previewStatus">Noch nicht aktualisiert</span></div>
+              <p class="muted preview-instruction">Grafischer Bedingungsbaum. Bedingungen und Gruppen können angeklickt werden, um ihre Einstellungen zu öffnen.</p>
+              <div id="logicPreview" class="logic-preview"></div>
+            </div>
+            <div class="next-card">
+              <div class="next-icon">✦</div><b>Gemeinsame Regelbibliothek</b>
+              <p>Gespeicherte Strategien und Gruppen lassen sich später in weitere LEO-Module übernehmen.</p>
+              <span>CORE-INTEGRATION · SPÄTER</span>
+            </div>
+          </aside>
+        </section>
       </section>
+
+      <section id="strategiesView" class="app-view library-view" hidden>
+        <div class="page-heading"><div><div class="eyebrow">STRATEGIE-BIBLIOTHEK</div><h1>Gespeicherte Strategien</h1><p>Deine eigenen Strategievorlagen – unabhängig vom aktuellen Entwurf.</p></div></div>
+        <div class="library-card"><div class="section-head"><div><div class="eyebrow">DEINE BIBLIOTHEK</div><h2>Strategien</h2></div><span class="muted">Lokal gespeichert</span></div><div id="savedStrategiesList" class="library-list"></div></div>
+      </section>
+
+      <section id="groupsView" class="app-view library-view" hidden>
+        <div class="page-heading"><div><div class="eyebrow">GRUPPEN-BIBLIOTHEK</div><h1>Gespeicherte Gruppen</h1><p>Wiederverwendbare Regelgruppen mit ihrer vollständigen UND-/ODER-Struktur.</p></div></div>
+        <div class="library-card"><div class="section-head"><div><div class="eyebrow">DEINE BAUSTEINE</div><h2>Bedingungsgruppen</h2></div><span class="muted">Lokal gespeichert</span></div><div id="savedGroupsList" class="library-list"></div></div>
+      </section>
+
       <footer class="footer">LEO V2 · STRATEGIE-BUILDER PROTOTYP <span>Eigenständiger Entwurf · Keine Verbindung zu Live-Trading</span></footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="./app.js?v=0.3.1"></script>
-</body></html>
+  <script src="./app.js?v=0.4.0"></script>
+</body>
+</html>
