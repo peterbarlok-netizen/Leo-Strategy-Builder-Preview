@@ -24,3 +24,27 @@
 .group-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px}.nested-add{border:1px dashed #46526a;background:transparent;color:#b9a6e8;border-radius:5px;padding:7px 9px;font-size:9px}
 .preview-line{overflow-wrap:anywhere}
 @media(max-width:560px){.selection-toolbar{align-items:flex-start;flex-direction:column}.selection-actions{width:100%;justify-content:space-between}.condition-row{grid-template-columns:18px 14px minmax(0,1fr) 18px}.condition-controls{grid-template-columns:1fr 1fr}.control-field.full{grid-column:1/-1}.join-row{padding:5px 0}.group-count{display:none}.nested-group{margin-left:2px;padding:8px}.group-actions{gap:6px}.nested-add{flex:1}}
+
+/* Concept 0.3 – condition editor, per-indicator intervals and evaluation cadence */
+.condition-summary{min-width:0;display:flex;flex-direction:column;gap:5px}
+.condition-summary b{font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.condition-summary small{font-size:9px;color:#8391a2}
+.condition-row .edit-condition{white-space:nowrap}
+.condition-dialog{width:min(560px,calc(100vw - 28px));max-height:88vh;overflow:auto;background:#171d27;color:#edf2f8;border:1px solid #465267;border-radius:12px;padding:20px;box-shadow:0 24px 80px #000a}
+.condition-dialog::backdrop{background:#05080dcc;backdrop-filter:blur(3px)}
+.condition-dialog form{display:flex;flex-direction:column;gap:12px}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.dialog-head h2{font:600 20px 'Space Grotesk';margin:5px 0}
+.condition-dialog label{display:flex;flex-direction:column;gap:6px;color:#aab6c5;font-size:11px;font-weight:600}
+.condition-dialog input,.condition-dialog select{width:100%;min-width:0;background:#101720;border:1px solid #354252;border-radius:6px;padding:10px;color:#edf2f8;outline:none}
+.condition-dialog input:focus,.condition-dialog select:focus{border-color:#d9a441}
+.dialog-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dialog-hint{margin:2px 0;padding:11px;background:#202936;border-left:3px solid #d9a441;border-radius:5px;color:#aeb9c7;font-size:10px;line-height:1.55}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}
+.sampling-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#171d27;border:1px solid #293342;border-radius:10px;padding:13px 16px;margin:-12px 0 24px}
+.sampling-card>div{display:flex;flex-direction:column;gap:4px}
+.sampling-card b{font-size:11px}.sampling-card small,.sampling-card p{font-size:9px;color:#8793a4;margin:0}
+.sampling-card label{display:flex;align-items:center;gap:7px;color:#d9b66d;font-size:10px}
+.sampling-card input{width:75px;background:#101720;border:1px solid #354252;border-radius:5px;padding:7px;color:#edf2f8}
+.sampling-card p{flex-basis:100%}
+@media(max-width:560px){.condition-dialog{padding:14px}.dialog-grid{grid-template-columns:1fr 1fr}.condition-row{grid-template-columns:18px 14px minmax(0,1fr) auto 18px}.condition-row .edit-condition{padding:6px;font-size:9px}.condition-summary b{font-size:10px}.sampling-card{align-items:flex-start;flex-direction:column}}
