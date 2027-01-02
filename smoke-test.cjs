@@ -29,8 +29,13 @@ const server = http.createServer((req,res) => {
     await page.locator('[data-area="buy"]').click();
 
     await page.locator("#addCondition").click();
+    await page.locator("#conditionForm").waitFor();
+    await page.locator("#leftInterval").selectOption("5m");
+    await page.locator("#conditionOperator").selectOption("greaterThanOrEqual");
+    await page.locator("#rightNumber").fill("42");
+    await page.locator("#conditionForm button[type=submit]").click();
     const afterAdd = await page.locator("#conditionTree .condition-row").count();
-    if (afterAdd !== initialRows + 1) throw new Error("Add condition button did not add exactly one condition");
+    if (afterAdd !== initialRows + 1) throw new Error("Add condition/editor did not add exactly one condition");
 
     const groupLabels = page.locator('#conditionTree > .nested-group > .nested-head label.group-select');
     if (await groupLabels.count() !== 2) throw new Error("Expected two top-level groups");
@@ -46,6 +51,7 @@ const server = http.createServer((req,res) => {
 
     await page.locator("#saveBtn").click();
     if (!(await page.locator("#toast").innerText()).includes("gespeichert")) throw new Error("Save button did not react");
+    if (await page.locator("#samplingRate").inputValue() !== "60") throw new Error("Default live sampling rate is not 60 seconds");
     if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
     console.log("PASS: render, tab switching, add condition, visible group selection, grouping, AND/OR connector, and save.");
   } finally { await browser.close(); server.close(); }
