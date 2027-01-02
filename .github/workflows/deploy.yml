@@ -25,6 +25,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Check JavaScript syntax
         run: node --check app.js
+      - name: Verify prototype feature contracts
+        run: node smoke-test.cjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
