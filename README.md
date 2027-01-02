@@ -1,12 +1,12 @@
 # LEO – Strategy-Builder Preview
 
-Eigenständiger Browser-Prototyp des LEO-v2-Strategie-Builders (Konzept 0.4.0).
+Eigenständiger Browser-Prototyp des LEO-v2-Strategie-Builders (Konzept 0.4.1).
 
 ## Vorschau
 
 https://peterbarlok-netizen.github.io/Leo-Strategy-Builder-Preview/
 
-## Konzept 0.4.0
+## Konzept 0.4.1
 
 - Der Builder startet ohne Demo-Strategie, vorgefertigte Bedingungen oder Beispielindikatoren.
 - Die vier Regelbereiche BUY, SELL, STOP-LOSS und TAKE-PROFIT bleiben erhalten.
